@@ -58,6 +58,21 @@
           "default": true,
           "description": "Whether to reuse an existing Windows Terminal window."
         },
+        "windowsTerminal.driveCase": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "lower",
+            "upper"
+          ],
+          "enumDescriptions": [
+            "Preserve the drive letter casing as provided by VS Code",
+            "Convert Windows drive letters to lowercase",
+            "Convert Windows drive letters to uppercase"
+          ],
+          "description": "Controls the casing of Windows drive letters in the working directory passed to Windows Terminal."
+        },
         "windowsTerminal.explorer.showOpen": {
           "type": "boolean",
           "default": true,

@@ -1,4 +1,5 @@
 export type Channel = 'stable' | 'preview';
+export type DriveCase = 'auto' | 'lower' | 'upper';
 
 export interface IWTInstallation {
   executablePath: string;

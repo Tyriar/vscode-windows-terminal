@@ -7,7 +7,8 @@ import { runDockerCommand } from './docker';
 import { readFile, stat, appendFile } from 'fs';
 import { promisify } from 'util';
 import { detectInstallation } from './installation';
-import { IWTProfile, IWTInstallation } from './interfaces';
+import { IWTProfile, IWTInstallation, DriveCase } from './interfaces';
+import { applyDriveCase } from './driveCase';
 import { resolveSSHHostName } from './ssh';
 import { shellScript, OS } from './shells';
 
@@ -41,6 +42,7 @@ async function refreshInstallation(force: boolean = false) {
 async function openWindowsTerminal(profile: IWTProfile, uri?: vscode.Uri) {
   const config = vscode.workspace.getConfiguration('windowsTerminal');
   const reuseWindow = config.get<boolean>('reuseExistingWindow');
+  const driveCase = config.get<DriveCase>('driveCase', 'auto');
 
   await refreshInstallation();
   if (!installation) {
@@ -69,7 +71,7 @@ async function openWindowsTerminal(profile: IWTProfile, uri?: vscode.Uri) {
       const remoteMachine = await resolveSSHHostName(host);
       if (isWindows) {
         // remove first /
-        const uriWindows = uri.path.substring(1, uri.path.length);
+        const uriWindows = applyDriveCase(uri.path.substring(1, uri.path.length), driveCase);
         args.push('ssh', remoteMachine, `powershell -NoExit -Command cd ${uriWindows}\\; ${shellScript(OS.WINDOWS)}`);
       } else {
         args.push('ssh', '-t', remoteMachine, `cd ${uri.path} && ${shellScript(OS.UNIXLIKE)}`);
@@ -106,6 +108,7 @@ async function openWindowsTerminal(profile: IWTProfile, uri?: vscode.Uri) {
       if (await isFile(cwd)) {
         cwd = path.dirname(cwd);
       }
+      cwd = applyDriveCase(cwd, driveCase);
       args.push('-d', cwd);
     }
   }
